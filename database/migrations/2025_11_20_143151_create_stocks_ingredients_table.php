@@ -21,7 +21,7 @@ return new class extends Migration
 
             $table->unique(['idWarehouse', 'idIngredient']); // Уникальная комбинация склада и ингредиента
         });
-    }
+    } 
 
     /**
      * Reverse the migrations.

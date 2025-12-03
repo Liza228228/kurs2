@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-bold text-2xl bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent leading-tight">
-            🛒 Корзина
+            Корзина
         </h2>
     </x-slot>
 
@@ -9,13 +9,13 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @if(session('success'))
                 <div class="mb-6 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-400 text-green-800 px-6 py-4 rounded-xl shadow-lg" role="alert">
-                    <span class="block sm:inline font-semibold">✓ {{ session('success') }}</span>
+                    <span class="block sm:inline font-semibold">{{ session('success') }}</span>
                 </div>
             @endif
 
             @if(session('error'))
                 <div class="mb-6 bg-gradient-to-r from-red-50 to-rose-50 border-2 border-red-400 text-red-800 px-6 py-4 rounded-xl shadow-lg" role="alert">
-                    <span class="block sm:inline font-semibold">⚠ {{ session('error') }}</span>
+                    <span class="block sm:inline font-semibold">{{ session('error') }}</span>
                 </div>
             @endif
 
@@ -24,7 +24,7 @@
                     <div class="p-8">
                         <div class="space-y-6">
                             @foreach($items as $item)
-                                <div class="bg-gradient-to-br from-rose-50 to-pink-50 border-2 border-rose-200 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 flex p-5 hover:-translate-y-1">
+                                <div class="bg-gradient-to-br from-rose-50 to-pink-50 border-2 border-rose-200 rounded-2xl overflow-hidden shadow-md flex p-5">
                                     @php
                                         $product = $item->product;
                                         $primaryImage = $product->images->where('is_primary', 1)->first() ?? $product->images->first();
@@ -50,7 +50,7 @@
                                     <!-- Информация о товаре справа -->
                                     <div class="p-5 flex-1 flex flex-col min-w-0">
                                         <h3 class="text-xl font-bold text-gray-900 mb-3 line-clamp-2">
-                                            <a href="{{ route('catalog.show', $product) }}" class="hover:text-rose-600 transition-colors">
+                                            <a href="{{ route('catalog.show', $product) }}" class="hover:text-rose-600">
                                                 {{ $product->name_product }}
                                             </a>
                                         </h3>
@@ -82,9 +82,9 @@
                                                            value="{{ $item->quantity }}" 
                                                            min="1" 
                                                            max="{{ $product->quantity }}"
-                                                           class="w-20 px-3 py-2 border-2 border-rose-300 rounded-lg text-center text-lg font-bold bg-white text-gray-900 focus:border-rose-500 focus:ring-2 focus:ring-rose-300 transition-all">
+                                                           class="w-20 px-3 py-2 border-2 border-rose-300 rounded-lg text-center text-lg font-bold bg-white text-gray-900 focus:border-rose-500 focus:ring-2 focus:ring-rose-300">
                                                     <button type="submit" 
-                                                            class="px-5 py-2 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white rounded-lg font-bold shadow-md hover:shadow-lg transition-all transform hover:scale-105">
+                                                            class="px-5 py-2 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white rounded-lg font-bold shadow-md">
                                                         Обновить
                                                     </button>
                                                 </form>
@@ -109,9 +109,9 @@
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" 
-                                                        class="px-6 py-2.5 bg-gradient-to-r from-red-500 to-rose-500 hover:from-red-600 hover:to-rose-600 text-white rounded-lg font-bold shadow-md hover:shadow-lg transition-all transform hover:scale-105"
+                                                        class="px-6 py-2.5 bg-gradient-to-r from-red-500 to-rose-500 hover:from-red-600 hover:to-rose-600 text-white rounded-lg font-bold shadow-md"
                                                         onclick="return confirm('Вы уверены, что хотите удалить этот товар из корзины?')">
-                                                    🗑️ Удалить
+                                                    Удалить
                                                 </button>
                                             </form>
                                         </div>
@@ -134,18 +134,18 @@
                             <!-- Кнопки действий -->
                             <div class="flex flex-col sm:flex-row gap-5">
                                 <a href="{{ route('catalog.index') }}" 
-                                   class="flex-1 px-8 py-4 border-2 border-rose-300 text-gray-700 rounded-xl font-bold hover:bg-rose-50 transition-all text-center shadow-md hover:shadow-lg transform hover:scale-105">
-                                    ⬅️ Продолжить покупки
+                                   class="flex-1 px-8 py-4 border-2 border-rose-300 text-gray-700 rounded-xl font-bold hover:bg-rose-50 text-center shadow-md">
+                                    Продолжить покупки
                                 </a>
                                 @auth
                                     <a href="{{ route('cart.checkout') }}" 
-                                       class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-8 py-4 rounded-xl font-bold transition-all text-center shadow-lg hover:shadow-xl transform hover:scale-105">
-                                        ✓ Оформить заказ
+                                       class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-8 py-4 rounded-xl font-bold text-center shadow-lg">
+                                        Оформить заказ
                                     </a>
                                 @else
                                     <a href="{{ route('login') }}" 
-                                       class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-8 py-4 rounded-xl font-bold transition-all text-center shadow-lg hover:shadow-xl transform hover:scale-105">
-                                        🔑 Войти для оформления заказа
+                                       class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-8 py-4 rounded-xl font-bold text-center shadow-lg">
+                                        Войти для оформления заказа
                                     </a>
                                 @endauth
                             </div>
@@ -162,9 +162,6 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
                                 </svg>
                             </div>
-                            <div class="absolute top-0 right-1/2 mr-[-60px] text-6xl animate-bounce">
-                                🛒
-                            </div>
                         </div>
                         <h3 class="text-3xl font-bold text-gray-900 mb-4">
                             Ваша корзина пуста
@@ -173,8 +170,8 @@
                             Добавьте товары из нашего каталога, чтобы они появились здесь
                         </p>
                         <a href="{{ route('catalog.index') }}" 
-                           class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-lg rounded-xl font-bold shadow-lg hover:shadow-2xl transition-all transform hover:scale-105">
-                            🍰 Перейти в каталог
+                           class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-lg rounded-xl font-bold shadow-lg">
+                            Перейти в каталог
                             <svg class="ml-3 w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                             </svg>

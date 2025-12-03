@@ -13,9 +13,22 @@ use App\Http\Controllers\Manager\UnitController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\AboutController;
+use App\Http\Controllers\UserGuideController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('index');
+
+// Страница "О нас"
+Route::get('/about', [AboutController::class, 'index'])->name('about');
+
+// Руководство пользователя
+Route::prefix('user-guide')->name('user-guide.')->group(function () {
+    Route::get('/guest', [UserGuideController::class, 'guest'])->name('guest');
+    Route::get('/user', [UserGuideController::class, 'user'])->name('user');
+    Route::get('/admin', [UserGuideController::class, 'admin'])->name('admin');
+    Route::get('/manager', [UserGuideController::class, 'manager'])->name('manager');
+});
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -72,8 +85,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', [ReportController::class, 'index'])->name('index');
         Route::post('/orders', [ReportController::class, 'orders'])->name('orders');
         Route::post('/finance', [ReportController::class, 'finance'])->name('finance');
+        Route::post('/warehouse', [ReportController::class, 'warehouse'])->name('warehouse');
         Route::post('/products', [ReportController::class, 'products'])->name('products');
-        Route::post('/customers', [ReportController::class, 'customers'])->name('customers');
     });
 });
 
@@ -99,13 +112,6 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/{warehouse}', [WarehouseController::class, 'update'])->name('update');
         Route::delete('/{warehouse}', [WarehouseController::class, 'destroy'])->name('destroy');
         Route::post('/{warehouse}/ingredients', [WarehouseController::class, 'addIngredient'])->name('addIngredient');
-    });
-
-    // Управление единицами измерения
-    Route::prefix('manager/units')->name('manager.units.')->group(function () {
-        Route::get('/', [UnitController::class, 'index'])->name('index');
-        Route::post('/', [UnitController::class, 'store'])->name('store');
-        Route::delete('/{unit}', [UnitController::class, 'destroy'])->name('destroy');
     });
 });
 

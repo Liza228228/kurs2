@@ -20,7 +20,7 @@
                             </p>
                             <p class="text-base lg:text-lg text-gray-700 leading-relaxed">
                                 Мы гордимся качеством нашей продукции и стремимся сделать каждый ваш 
-                                день немного слаще! 🎂✨
+                                день немного слаще!
                             </p>
                         </div>
                         <div class="w-full lg:w-[438px] shrink-0 rounded-xl overflow-hidden shadow-xl border-4 border-rose-300">
@@ -36,7 +36,7 @@
                 <div class="p-8">
                     <div class="mb-8 text-center">
                         <h2 class="text-3xl font-bold mb-3 bg-gradient-to-r from-rose-500 to-pink-500 bg-clip-text text-transparent">
-                            🎉 Новинки
+                            Новинки
                         </h2>
                         <p class="text-gray-600 text-lg">
                             Попробуйте наши свежие кондитерские изделия
@@ -45,16 +45,16 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                         @foreach($featuredProducts as $product)
-                        <div class="group bg-gradient-to-br from-rose-50 to-pink-50 rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 border-2 border-rose-200">
+                        <div class="group bg-gradient-to-br from-rose-50 to-pink-50 rounded-2xl shadow-lg overflow-hidden border-2 border-rose-200">
                             <!-- Изображение товара -->
-                            <div class="relative h-52 bg-gradient-to-br from-peach-100 to-rose-100 overflow-hidden">
+                            <div class="relative w-full aspect-square bg-gradient-to-br from-peach-100 to-rose-100 overflow-hidden">
                                 @php
                                     $image = $product->images->where('is_primary', 1)->first() ?? $product->images->first();
                                 @endphp
                                 @if($image)
-                                    <img src="{{ asset('storage/' . $image->image_path) }}" 
+                                    <img src="{{ asset($image->path) }}" 
                                          alt="{{ $product->name_product }}" 
-                                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                                         class="w-full h-full object-cover">
                                 @else
                                     <div class="w-full h-full flex items-center justify-center">
                                         <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -65,15 +65,15 @@
                                 
                                 <!-- Метка "Новинка" -->
                                 <div class="absolute top-3 right-3">
-                                    <span class="bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg animate-pulse">
-                                        NEW ✨
+                                    <span class="bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">
+                                        NEW
                                     </span>
                                 </div>
                             </div>
 
                             <!-- Информация о товаре -->
                             <div class="p-5">
-                                <h3 class="text-xl font-bold text-gray-800 mb-2 line-clamp-2 group-hover:text-rose-600 transition-colors">
+                                <h3 class="text-xl font-bold text-gray-800 mb-2 line-clamp-2">
                                     {{ $product->name_product }}
                                 </h3>
                                 
@@ -95,7 +95,7 @@
                                     </span>
                                     
                                     <a href="{{ route('catalog.show', $product->id) }}" 
-                                       class="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-sm font-bold rounded-xl shadow-md hover:shadow-xl transition-all duration-200 transform hover:scale-105">
+                                       class="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-sm font-bold rounded-xl shadow-md">
                                         Подробнее
                                     </a>
                                 </div>
@@ -107,7 +107,7 @@
                     <!-- Кнопка "Смотреть весь каталог" -->
                     <div class="mt-10 text-center">
                         <a href="{{ route('catalog.index') }}" 
-                           class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold rounded-xl shadow-lg hover:shadow-2xl transition-all duration-200 transform hover:scale-105 text-lg">
+                           class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold rounded-xl shadow-lg text-lg">
                             Смотреть весь каталог
                             <svg class="ml-3 w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />

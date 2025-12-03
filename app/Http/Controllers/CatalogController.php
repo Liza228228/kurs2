@@ -12,8 +12,46 @@ class CatalogController extends Controller
     /**
      * Display the product catalog for regular users (categories with products).
      */
-    public function index(): View
+    public function index(Request $request): View
     {
+        // Если есть поиск, показываем все товары с фильтрацией
+        if ($request->filled('search') || $request->filled('category_id') || $request->filled('price_min') || $request->filled('price_max')) {
+            $query = Product::with(['category', 'images'])
+                ->where('available', true)
+                ->where('quantity', '>', 0);
+
+            // Поиск по названию и описанию
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $query->where(function($q) use ($search) {
+                    $q->where('name_product', 'like', "%{$search}%")
+                      ->orWhere('description', 'like', "%{$search}%");
+                });
+            }
+
+            // Фильтр по категории
+            if ($request->filled('category_id')) {
+                $query->where('idCategory', $request->category_id);
+            }
+
+            // Фильтр по цене
+            if ($request->filled('price_min')) {
+                $query->where('price', '>=', $request->price_min);
+            }
+            if ($request->filled('price_max')) {
+                $query->where('price', '<=', $request->price_max);
+            }
+
+            // Сортировка по дате создания (по умолчанию)
+            $query->orderBy('created_at', 'desc');
+
+            $products = $query->paginate(12)->withQueryString();
+            $categories = Category::where('available', true)->orderBy('name_category')->get();
+            
+            return view('catalog.index', compact('products', 'categories'));
+        }
+
+        // Обычный режим - показываем категории с товарами
         $categories = Category::where('available', true)
             ->with(['products' => function($query) {
                 $query->where('available', true)
@@ -51,21 +89,21 @@ class CatalogController extends Controller
             });
         }
 
-        // Сортировка
-        $sortBy = $request->get('sort', 'created_at');
-        $sortOrder = $request->get('order', 'desc');
-        
-        if ($sortBy === 'price') {
-            $query->orderBy('price', $sortOrder);
-        } elseif ($sortBy === 'name') {
-            $query->orderBy('name_product', $sortOrder);
-        } else {
-            $query->orderBy('created_at', $sortOrder);
+        // Фильтр по цене
+        if ($request->filled('price_min')) {
+            $query->where('price', '>=', $request->price_min);
+        }
+        if ($request->filled('price_max')) {
+            $query->where('price', '<=', $request->price_max);
         }
 
+        // Сортировка по дате создания (по умолчанию)
+        $query->orderBy('created_at', 'desc');
+
         $products = $query->paginate(12)->withQueryString();
+        $categories = Category::where('available', true)->orderBy('name_category')->get();
         
-        return view('catalog.index', compact('products', 'category'));
+        return view('catalog.index', compact('products', 'category', 'categories'));
     }
 
     /**

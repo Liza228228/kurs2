@@ -26,6 +26,11 @@ class PaymentController extends Controller
         $request->validate([
             'selected_items' => 'required|array|min:1',
             'selected_items.*' => 'exists:cart_items,id',
+        ], [
+            'selected_items.required' => 'Необходимо выбрать хотя бы один товар для заказа.',
+            'selected_items.array' => 'Выбранные товары должны быть в виде массива.',
+            'selected_items.min' => 'Необходимо выбрать хотя бы один товар для заказа.',
+            'selected_items.*.exists' => 'Один из выбранных товаров не найден в корзине.',
         ]);
 
         // Получаем корзину пользователя
@@ -119,6 +124,10 @@ class PaymentController extends Controller
                 ],
             ], $idempotenceKey);
 
+            // Сохраняем payment_id в кэше для проверки статуса
+            $paymentId = $payment->getId();
+            Cache::put('payment_id_' . $order->id, $paymentId, now()->addHours(24));
+
             // Перенаправляем пользователя на страницу оплаты ЮKassa
             return redirect()->away($payment->getConfirmation()->getConfirmationUrl());
 
@@ -143,8 +152,137 @@ class PaymentController extends Controller
         $order = Order::find($orderId);
         
         if ($order && $order->status === 'Принят') {
+            // Удаляем товары из корзины, которые были в этом заказе
+            try {
+                $cart = Cart::getOrCreateCart();
+                
+                // Пытаемся получить данные из кэша (если еще есть)
+                $pendingData = Cache::get('pending_order_' . $order->id);
+                
+                if ($pendingData) {
+                    // Удаляем товары из корзины по точным ID из кэша
+                    foreach ($pendingData as $itemData) {
+                        $cartItem = CartItem::where('id', $itemData['cart_item_id'])
+                            ->where('idCart', $cart->id)
+                            ->first();
+                        if ($cartItem) {
+                            $cartItem->delete();
+                        }
+                    }
+                    Cache::forget('pending_order_' . $order->id);
+                } else {
+                    // Если кэш уже очищен, удаляем по данным из OrderItem
+                    $orderItems = OrderItem::where('idOrder', $order->id)->get();
+                    
+                    foreach ($orderItems as $orderItem) {
+                        // Находим товары в корзине по продукту и удаляем нужное количество
+                        $cartItems = CartItem::where('idCart', $cart->id)
+                            ->where('idProduct', $orderItem->idProduct)
+                            ->orderBy('id')
+                            ->get();
+                        
+                        $remainingQuantity = $orderItem->quantity;
+                        
+                        foreach ($cartItems as $cartItem) {
+                            if ($remainingQuantity <= 0) {
+                                break;
+                            }
+                            
+                            if ($cartItem->quantity <= $remainingQuantity) {
+                                $remainingQuantity -= $cartItem->quantity;
+                                $cartItem->delete();
+                            } else {
+                                $cartItem->decrement('quantity', $remainingQuantity);
+                                $remainingQuantity = 0;
+                            }
+                        }
+                    }
+                }
+            } catch (\Exception $e) {
+                \Log::error('Error removing items from cart after payment: ' . $e->getMessage());
+            }
+            
             return redirect()->route('cart.index')->with('success', 
                 'Заказ #' . $order->id . ' успешно оплачен! Итоговая сумма: ' . number_format($order->total_amount, 0, '.', ' ') . ' ₽');
+        }
+        
+        // Если заказ еще не обработан, проверяем статус платежа и обрабатываем
+        if ($order && $order->status === 'Создан') {
+            try {
+                $pendingData = Cache::get('pending_order_' . $order->id);
+                $paymentId = Cache::get('payment_id_' . $order->id);
+                
+                if ($pendingData && $paymentId) {
+                    // Проверяем статус платежа через API ЮKassa
+                    try {
+                        $client = new Client();
+                        $client->setAuth(
+                            config('yookassa.shop_id'),
+                            config('yookassa.secret_key')
+                        );
+                        
+                        $payment = $client->getPaymentInfo($paymentId);
+                        
+                        // Если платеж успешен, обрабатываем заказ
+                        if ($payment->getStatus() === PaymentStatus::SUCCEEDED) {
+                            DB::beginTransaction();
+                            
+                            try {
+                                // Проверяем, не созданы ли уже order_items
+                                $existingOrderItems = OrderItem::where('idOrder', $order->id)->count();
+                                
+                                if ($existingOrderItems === 0) {
+                                    // Создаем записи в order_items для каждого товара
+                                    foreach ($pendingData as $itemData) {
+                                        OrderItem::create([
+                                            'idOrder' => $order->id,
+                                            'idProduct' => $itemData['product_id'],
+                                            'quantity' => $itemData['quantity'],
+                                            'price' => $itemData['price'],
+                                        ]);
+
+                                        // Уменьшаем количество товара на складе
+                                        $product = Product::find($itemData['product_id']);
+                                        if ($product) {
+                                            $product->decrement('quantity', $itemData['quantity']);
+                                        }
+
+                                        // Удаляем товар из корзины пользователя
+                                        $cart = Cart::getOrCreateCart();
+                                        $cartItem = CartItem::where('id', $itemData['cart_item_id'])
+                                            ->where('idCart', $cart->id)
+                                            ->first();
+                                        if ($cartItem) {
+                                            $cartItem->delete();
+                                        }
+                                    }
+                                }
+
+                                // Обновляем статус заказа на "Принят"
+                                $order->update(['status' => 'Принят']);
+                                
+                                // Очищаем кэш
+                                Cache::forget('pending_order_' . $order->id);
+                                Cache::forget('payment_id_' . $order->id);
+                                
+                                DB::commit();
+                                
+                                // Перенаправляем с сообщением об успехе
+                                return redirect()->route('cart.index')->with('success', 
+                                    'Заказ #' . $order->id . ' успешно оплачен! Итоговая сумма: ' . number_format($order->total_amount, 0, '.', ' ') . ' ₽');
+                            } catch (\Exception $e) {
+                                DB::rollBack();
+                                \Log::error('Error processing order in success: ' . $e->getMessage());
+                                throw $e;
+                            }
+                        }
+                    } catch (\Exception $e) {
+                        \Log::error('Error checking payment status in success: ' . $e->getMessage());
+                    }
+                }
+            } catch (\Exception $e) {
+                \Log::error('Error in success method: ' . $e->getMessage());
+            }
         }
         
         return view('payment.success', compact('order'));
@@ -185,7 +323,9 @@ class PaymentController extends Controller
                         $pendingData = Cache::get('pending_order_' . $order->id);
 
                         if ($pendingData) {
+                            // Создаем записи в order_items для каждого товара
                             foreach ($pendingData as $itemData) {
+                                // Создаем OrderItem
                                 OrderItem::create([
                                     'idOrder' => $order->id,
                                     'idProduct' => $itemData['product_id'],
@@ -193,20 +333,38 @@ class PaymentController extends Controller
                                     'price' => $itemData['price'],
                                 ]);
 
-                                Product::find($itemData['product_id'])->decrement('quantity', $itemData['quantity']);
-                                CartItem::find($itemData['cart_item_id'])->delete();
+                                // Уменьшаем количество товара на складе
+                                $product = Product::find($itemData['product_id']);
+                                if ($product) {
+                                    $product->decrement('quantity', $itemData['quantity']);
+                                }
+
+                                // Удаляем товар из корзины пользователя
+                                $cartItem = CartItem::find($itemData['cart_item_id']);
+                                if ($cartItem) {
+                                    $cartItem->delete();
+                                }
                             }
 
+                            // Обновляем статус заказа на "Принят"
                             $order->update(['status' => 'Принят']);
+                            
+                            // Очищаем кэш
                             Cache::forget('pending_order_' . $order->id);
+                            Cache::forget('payment_id_' . $order->id);
+                            
                             DB::commit();
                         } else {
+                            \Log::warning('Pending order data not found for order: ' . $orderId);
                             DB::rollBack();
                         }
                     } catch (\Exception $e) {
                         DB::rollBack();
+                        \Log::error('Webhook transaction error: ' . $e->getMessage());
                         throw $e;
                     }
+                } else {
+                    \Log::info('Order already processed or not found. Order ID: ' . $orderId . ', Status: ' . ($order ? $order->status : 'not found'));
                 }
             }
 

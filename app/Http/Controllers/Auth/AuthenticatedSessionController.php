@@ -28,17 +28,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        // Редирект в зависимости от роли пользователя
-        $user = Auth::user();
-        
-        if ($user->role === 2) {
-            return redirect()->intended(route('admin.dashboard', absolute: false));
-        } elseif ($user->role === 3) {
-            return redirect()->intended(route('manager.dashboard', absolute: false));
-        } else {
-            // Обычный пользователь (роль 1) или другие роли
-            return redirect()->intended(route('index', absolute: false));
-        }
+        // Всех пользователей перенаправляем на главную страницу
+        return redirect()->intended(route('index', absolute: false));
     }
 
     /**

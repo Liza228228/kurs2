@@ -9,7 +9,7 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @if(session('error'))
                 <div class="mb-6 bg-gradient-to-r from-red-50 to-rose-50 border-2 border-red-400 text-red-800 px-6 py-4 rounded-xl shadow-lg" role="alert">
-                    <span class="block sm:inline font-semibold">⚠ {{ session('error') }}</span>
+                    <span class="block sm:inline font-semibold">{{ session('error') }}</span>
                 </div>
             @endif
 
@@ -30,7 +30,7 @@
                                     $itemTotal = $item->quantity * $item->price;
                                 @endphp
                                 
-                                <div class="bg-gradient-to-br from-rose-50 to-pink-50 border-2 border-rose-200 rounded-xl overflow-hidden shadow-md p-5 hover:shadow-lg transition-all">
+                                <div class="bg-gradient-to-br from-rose-50 to-pink-50 border-2 border-rose-200 rounded-xl overflow-hidden shadow-md p-5">
                                     <div class="flex items-start gap-4">
                                         <!-- Чекбокс выбора -->
                                         <div class="flex items-center pt-2">
@@ -96,21 +96,18 @@
                                         {{ number_format($total, 0, '.', ' ') }} ₽
                                     </span>
                                 </div>
-                                <p class="text-sm text-rose-700 font-medium mt-2">
-                                    Выберите товары, которые хотите заказать, используя чекбоксы выше
-                                </p>
                             </div>
 
                             <!-- Кнопки действий -->
                             <div class="flex gap-4">
                                 <a href="{{ route('cart.index') }}" 
-                                   class="flex-1 px-6 py-3 border-2 border-rose-300 text-rose-700 rounded-xl font-bold hover:bg-rose-50 hover:border-rose-400 transition-all text-center shadow-md hover:shadow-lg">
-                                    ← Назад в корзину
+                                   class="flex-1 px-6 py-3 border-2 border-rose-300 text-rose-700 rounded-xl font-bold hover:bg-rose-50 hover:border-rose-400 text-center shadow-md">
+                                    Назад в корзину
                                 </a>
                                 <button type="submit" 
                                         id="payment-button"
-                                        class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg hover:shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
-                                    💳 Оплатить заказ
+                                        class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-6 py-3 rounded-xl font-bold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                                    Оплатить заказ
                                 </button>
                             </div>
                         </div>

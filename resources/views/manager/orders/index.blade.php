@@ -1,40 +1,40 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h2 class="font-bold text-2xl bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent leading-tight">
             {{ __('Управление заказами') }}
         </h2>
     </x-slot>
 
-    <div class="py-12">
+    <div class="py-12 bg-gradient-to-br from-rose-50 via-peach-50 to-pink-50 min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @if (session('success'))
-                <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-                    <span class="block sm:inline">{{ session('success') }}</span>
+                <div class="mb-6 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-400 text-green-800 px-6 py-4 rounded-xl shadow-lg" role="alert">
+                    <span class="block sm:inline font-semibold">{{ session('success') }}</span>
                 </div>
             @endif
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
+            <div class="bg-white overflow-hidden shadow-xl sm:rounded-2xl border-2 border-rose-200">
+                <div class="p-6 text-gray-900">
                     <!-- Форма поиска и фильтрации -->
-                    <form method="GET" action="{{ route('manager.orders.index') }}" class="mb-6">
+                    <form method="GET" action="{{ route('manager.orders.index') }}" class="mb-6 bg-gradient-to-br from-rose-50 to-pink-50 p-6 rounded-xl border-2 border-rose-200">
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
                             <!-- Поиск -->
                             <div class="md:col-span-2">
-                                <label for="search" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Поиск</label>
+                                <label for="search" class="block text-sm font-semibold text-rose-700 mb-2">Поиск</label>
                                 <input type="text" 
                                        id="search" 
                                        name="search" 
                                        value="{{ request('search') }}" 
-                                       placeholder="ID заказа, имя, фамилия, логин..."
-                                       class="block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600">
+                                       placeholder="Имя, фамилия, логин..."
+                                       class="block w-full px-4 py-2 border-2 border-rose-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 shadow-sm">
                             </div>
 
                             <!-- Фильтр по статусу -->
                             <div>
-                                <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Статус</label>
+                                <label for="status" class="block text-sm font-semibold text-rose-700 mb-2">Статус</label>
                                 <select id="status" 
                                         name="status" 
-                                        class="block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600">
+                                        class="block w-full px-4 py-2 border-2 border-rose-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 shadow-sm">
                                     <option value="">Все статусы</option>
                                     @foreach($statuses as $status)
                                         <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
@@ -46,105 +46,99 @@
 
                             <!-- Фильтр по дате -->
                             <div>
-                                <label for="date_from" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Дата от</label>
+                                <label for="date_from" class="block text-sm font-semibold text-rose-700 mb-2">Дата от</label>
                                 <input type="date" 
                                        id="date_from" 
                                        name="date_from" 
                                        value="{{ request('date_from') }}" 
-                                       class="block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600">
+                                       class="block w-full px-4 py-2 border-2 border-rose-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 shadow-sm">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                             <div>
-                                <label for="date_to" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Дата до</label>
+                                <label for="date_to" class="block text-sm font-semibold text-rose-700 mb-2">Дата до</label>
                                 <input type="date" 
                                        id="date_to" 
                                        name="date_to" 
                                        value="{{ request('date_to') }}" 
-                                       class="block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600">
+                                       class="block w-full px-4 py-2 border-2 border-rose-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 shadow-sm">
                             </div>
                         </div>
 
                         <div class="flex gap-2">
                             <button type="submit" 
-                                    style="background-color: #2563eb; color: #ffffff; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 600; border: none; cursor: pointer;">
+                                    class="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold px-6 py-2 rounded-xl shadow-md">
                                 Применить фильтры
                             </button>
                             <a href="{{ route('manager.orders.index') }}" 
-                               style="background-color: #6b7280; color: #ffffff; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 600; text-decoration: none; display: inline-block;">
+                               class="bg-white border-2 border-rose-300 text-rose-700 font-bold px-6 py-2 rounded-xl hover:bg-rose-50 shadow-sm">
                                 Сбросить
                             </a>
                         </div>
                     </form>
 
-                    <div class="mb-6 text-sm text-gray-600 dark:text-gray-400">
+                    <div class="mb-6 text-sm font-semibold text-rose-700">
                         Найдено: {{ $orders->total() }} заказов
                     </div>
 
                     <!-- Список заказов -->
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                            <thead class="bg-gray-50 dark:bg-gray-700">
+                        <table class="min-w-full divide-y divide-rose-200">
+                            <thead class="bg-gradient-to-r from-rose-100 to-pink-100">
                                 <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                                        ID
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                    <th class="px-6 py-3 text-left text-xs font-bold text-rose-700 uppercase tracking-wider">
                                         Пользователь
                                     </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                    <th class="px-6 py-3 text-left text-xs font-bold text-rose-700 uppercase tracking-wider">
                                         Дата заказа
                                     </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                    <th class="px-6 py-3 text-left text-xs font-bold text-rose-700 uppercase tracking-wider">
                                         Сумма
                                     </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                    <th class="px-6 py-3 text-left text-xs font-bold text-rose-700 uppercase tracking-wider">
                                         Статус
                                     </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                    <th class="px-6 py-3 text-left text-xs font-bold text-rose-700 uppercase tracking-wider">
                                         Действия
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            <tbody class="bg-white divide-y divide-rose-200">
                                 @forelse ($orders as $order)
-                                    <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                                            #{{ $order->id }}
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                                    <tr class="hover:bg-rose-50">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                             {{ $order->user->first_name ?? '' }} {{ $order->user->last_name ?? '' }}
                                             <br>
-                                            <span class="text-gray-500 dark:text-gray-400">{{ $order->user->login ?? '' }}</span>
+                                            <span class="text-rose-600">{{ $order->user->login ?? '' }}</span>
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                                             {{ $order->order_date->format('d.m.Y H:i') }}
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent">
                                             {{ number_format($order->total_amount, 2, '.', ' ') }} ₽
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                            <span class="px-2 py-1 text-xs font-semibold rounded-full 
-                                                @if($order->status === 'Создан') bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200
-                                                @elseif($order->status === 'Принят') bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200
-                                                @elseif($order->status === 'В процессе') bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200
-                                                @elseif($order->status === 'Готов к выдаче') bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
-                                                @elseif($order->status === 'Отменён') bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200
+                                            <span class="px-3 py-1 text-xs font-bold rounded-full 
+                                                @if($order->status === 'Создан') bg-gradient-to-r from-gray-100 to-slate-100 text-gray-700 border-2 border-gray-300
+                                                @elseif($order->status === 'Принят') bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-700 border-2 border-blue-300
+                                                @elseif($order->status === 'В процессе') bg-gradient-to-r from-yellow-50 to-amber-50 text-yellow-800 border-2 border-yellow-300
+                                                @elseif($order->status === 'Готов к выдаче') bg-gradient-to-r from-green-100 to-emerald-100 text-green-700 border-2 border-green-300
+                                                @elseif($order->status === 'Отменён') bg-gradient-to-r from-red-100 to-rose-100 text-red-700 border-2 border-red-300
                                                 @endif">
                                                 {{ $order->status }}
                                             </span>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                             <button onclick="openStatusModal({{ $order->id }}, '{{ $order->status }}')" 
-                                                    style="background-color: #4f46e5; color: #ffffff; padding: 0.375rem 0.75rem; border-radius: 0.375rem; font-size: 0.875rem; font-weight: 500; border: none; cursor: pointer;">
+                                                    class="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold px-4 py-2 rounded-xl shadow-md">
                                                 Изменить статус
                                             </button>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                                        <td colspan="5" class="px-6 py-4 text-center text-sm text-rose-600 font-semibold">
                                             Заказы не найдены
                                         </td>
                                     </tr>

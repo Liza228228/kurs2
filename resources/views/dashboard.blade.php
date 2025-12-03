@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-bold text-2xl bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent leading-tight">
-            {{ __('Dashboard') }}
+            Панель управления
         </h2>
     </x-slot>
 
@@ -21,16 +21,16 @@
                             Добро пожаловать!
                         </h3>
                         <p class="text-xl text-rose-700 font-semibold mb-6">
-                            {{ __("You're logged in!") }}
+                            Вы успешно вошли в систему!
                         </p>
                         <div class="flex flex-col sm:flex-row gap-4 justify-center mt-8">
                             <a href="{{ route('catalog.index') }}" 
-                               class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:scale-105">
-                                🍰 Перейти в каталог
+                               class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold rounded-xl shadow-lg">
+                                Перейти в каталог
                             </a>
                             <a href="{{ route('profile.edit') }}" 
-                               class="inline-flex items-center px-6 py-3 border-2 border-rose-300 text-rose-700 font-bold rounded-xl hover:bg-rose-50 transition-all shadow-md hover:shadow-lg">
-                                👤 Мой профиль
+                               class="inline-flex items-center px-6 py-3 border-2 border-rose-300 text-rose-700 font-bold rounded-xl hover:bg-rose-50 shadow-md">
+                                Мой профиль
                             </a>
                         </div>
                     </div>

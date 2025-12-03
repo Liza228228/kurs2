@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>Отчет по товарам</title>
+    <title>Отчет по статистике продукции</title>
     <style>
         body {
             font-family: DejaVu Sans, sans-serif;
@@ -13,13 +13,12 @@
         .header {
             text-align: center;
             margin-bottom: 20px;
-            border-bottom: 2px solid #f97316;
+            border-bottom: 2px solid #333;
             padding-bottom: 10px;
         }
         .header h1 {
             margin: 0;
             font-size: 18px;
-            color: #f97316;
         }
         .period {
             text-align: center;
@@ -33,10 +32,10 @@
         }
         .stat-box {
             display: table-cell;
-            width: 25%;
+            width: 33.33%;
             padding: 10px;
-            background: #ffedd5;
-            border: 1px solid #f97316;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
             text-align: center;
         }
         .stat-label {
@@ -47,7 +46,7 @@
         .stat-value {
             font-size: 14px;
             font-weight: bold;
-            color: #ea580c;
+            color: #333;
         }
         table {
             width: 100%;
@@ -55,7 +54,7 @@
             margin-bottom: 20px;
         }
         th {
-            background: #f97316;
+            background: #4a5568;
             color: white;
             padding: 8px;
             text-align: left;
@@ -77,78 +76,99 @@
             border-top: 1px solid #ddd;
             padding-top: 10px;
         }
-        .category {
-            font-size: 8px;
-            color: #999;
+        .section-title {
+            font-size: 12px;
+            font-weight: bold;
+            margin: 20px 0 10px 0;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #333;
         }
     </style>
 </head>
 <body>
     <div class="header">
-        <h1>ОТЧЕТ ПО ТОВАРАМ</h1>
+        <h1>ОТЧЕТ ПО СТАТИСТИКЕ ПРОДУКЦИИ</h1>
     </div>
 
     <div class="period">
-        Период: {{ $dateFrom->format('d.m.Y') }} - {{ $dateTo->format('d.m.Y') }}
+        Период: {{ $dateFrom->setTimezone('Asia/Irkutsk')->format('d.m.Y') }} - {{ $dateTo->setTimezone('Asia/Irkutsk')->format('d.m.Y') }}
     </div>
 
     <div class="stats">
         <div class="stat-box">
-            <div class="stat-label">Продано товаров</div>
-            <div class="stat-value">{{ number_format($stats['total_products_sold'], 0, '.', ' ') }}</div>
+            <div class="stat-label">Всего заказано</div>
+            <div class="stat-value">{{ number_format($stats['total_ordered'], 0, '.', ' ') }} шт.</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Уникальных товаров</div>
+            <div class="stat-value">{{ $stats['total_products'] }}</div>
         </div>
         <div class="stat-box">
             <div class="stat-label">Общая выручка</div>
             <div class="stat-value">{{ number_format($stats['total_revenue'], 0, '.', ' ') }} ₽</div>
         </div>
-        <div class="stat-box">
-            <div class="stat-label">Уникальных товаров</div>
-            <div class="stat-value">{{ $stats['unique_products'] }}</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label">Средняя выручка</div>
-            <div class="stat-value">{{ number_format($stats['average_product_revenue'], 0, '.', ' ') }} ₽</div>
-        </div>
     </div>
 
+    <div class="section-title">ВСЯ ПРОДУКЦИЯ</div>
     <table>
         <thead>
             <tr>
+                <th style="width: 5%; text-align: center;">№</th>
                 <th style="width: 40%;">Название товара</th>
-                <th style="width: 15%;">Категория</th>
-                <th style="width: 15%; text-align: center;">Продано (шт)</th>
-                <th style="width: 15%; text-align: right;">Средняя цена</th>
-                <th style="width: 15%; text-align: right;">Выручка</th>
+                <th style="width: 20%;">Категория</th>
+                <th style="width: 15%; text-align: center;">Заказано (шт)</th>
+                <th style="width: 10%; text-align: center;">Заказов</th>
+                <th style="width: 10%; text-align: right;">Выручка</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($productSales as $product)
+            @foreach($productStats as $index => $product)
             <tr>
+                <td style="text-align: center;">{{ $index + 1 }}</td>
                 <td>{{ $product->name_product }}</td>
-                <td class="category">{{ $product->name_category ?? 'Без категории' }}</td>
-                <td style="text-align: center; font-weight: bold;">{{ $product->total_sold }}</td>
-                <td style="text-align: right;">{{ number_format($product->avg_price, 2, '.', ' ') }} ₽</td>
+                <td>{{ $product->name_category ?? 'Без категории' }}</td>
+                <td style="text-align: center; font-weight: bold;">{{ $product->total_ordered }}</td>
+                <td style="text-align: center;">{{ $product->orders_count }}</td>
                 <td style="text-align: right; font-weight: bold;">{{ number_format($product->total_revenue, 2, '.', ' ') }} ₽</td>
             </tr>
             @endforeach
-            @if($productSales->count() === 0)
+            @if($productStats->count() === 0)
             <tr>
-                <td colspan="5" style="text-align: center; color: #999;">Нет данных за выбранный период</td>
+                <td colspan="6" style="text-align: center; color: #999;">Нет данных за выбранный период</td>
             </tr>
             @endif
         </tbody>
-        <tfoot>
-            <tr style="background: #ffedd5; font-weight: bold;">
-                <td colspan="2">ИТОГО:</td>
-                <td style="text-align: center;">{{ number_format($stats['total_products_sold'], 0, '.', ' ') }}</td>
-                <td></td>
-                <td style="text-align: right;">{{ number_format($stats['total_revenue'], 2, '.', ' ') }} ₽</td>
+    </table>
+
+    <div class="section-title">ТОП ПРОДУКЦИИ</div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 10%; text-align: center;">№</th>
+                <th style="width: 50%;">Название товара</th>
+                <th style="width: 20%; text-align: center;">Заказано (шт)</th>
+                <th style="width: 20%; text-align: right;">Выручка</th>
             </tr>
-        </tfoot>
+        </thead>
+        <tbody>
+            @foreach($topProducts as $index => $product)
+            <tr>
+                <td style="text-align: center;">{{ $index + 1 }}</td>
+                <td>{{ $product->name_product }}</td>
+                <td style="text-align: center; font-weight: bold;">{{ $product->total_ordered }}</td>
+                <td style="text-align: right; font-weight: bold;">{{ number_format($product->total_revenue, 2, '.', ' ') }} ₽</td>
+            </tr>
+            @endforeach
+            @if($topProducts->count() === 0)
+            <tr>
+                <td colspan="4" style="text-align: center; color: #999;">Нет данных за выбранный период</td>
+            </tr>
+            @endif
+        </tbody>
     </table>
 
     <div class="footer">
-        Отчет сформирован {{ now()->format('d.m.Y в H:i') }}
+        Отчет сформирован {{ now()->setTimezone('Asia/Irkutsk')->format('d.m.Y H:i') }}
     </div>
 </body>
 </html>

@@ -1,14 +1,14 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h2 class="font-bold text-2xl bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent leading-tight">
             {{ __('Редактирование продукта') }}
         </h2>
     </x-slot>
 
-    <div class="py-12">
+    <div class="py-12 bg-gradient-to-br from-rose-50 via-peach-50 to-pink-50 min-h-screen">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
+            <div class="bg-white overflow-hidden shadow-xl sm:rounded-2xl border-2 border-rose-200">
+                <div class="p-6 text-gray-900">
                     <form method="POST" action="{{ route('admin.products.update', $product) }}" enctype="multipart/form-data">
                         @csrf
                         @method('PATCH')
@@ -271,13 +271,14 @@
                             <x-input-error :messages="$errors->get('available')" class="mt-2" />
                         </div>
 
-                        <div class="flex items-center justify-end mt-4">
-                            <a href="{{ route('admin.products.index') }}" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 mr-4">
+                        <div class="flex items-center justify-end gap-6 mt-8 pt-6 border-t-2 border-rose-200">
+                            <a href="{{ route('admin.products.index') }}" 
+                               class="px-8 py-3 border-2 border-rose-300 text-gray-700 rounded-xl font-bold hover:bg-rose-50 shadow-md">
                                 {{ __('Отмена') }}
                             </a>
-                            <x-primary-button>
+                            <button type="submit" class="px-8 py-3 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white rounded-xl font-bold shadow-lg">
                                 {{ __('Сохранить изменения') }}
-                            </x-primary-button>
+                            </button>
                         </div>
                     </form>
                 </div>

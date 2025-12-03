@@ -32,6 +32,16 @@ class LoginRequest extends FormRequest
         ];
     }
 
+    public function messages(): array
+    {
+        return [
+            'login.required' => 'Поле "Логин" обязательно для заполнения.',
+            'login.string' => 'Поле "Логин" должно быть строкой.',
+            'password.required' => 'Поле "Пароль" обязательно для заполнения.',
+            'password.string' => 'Поле "Пароль" должно быть строкой.',
+        ];
+    }
+
     /**
      * Attempt to authenticate the request's credentials.
      *
@@ -50,7 +60,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'login' => trans('auth.failed'),
+                'login' => 'Неверный логин или пароль.',
             ]);
         }
 
@@ -73,10 +83,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'login' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
+            'login' => 'Слишком много попыток входа. Попробуйте снова через ' . ceil($seconds / 60) . ' минут.',
         ]);
     }
 

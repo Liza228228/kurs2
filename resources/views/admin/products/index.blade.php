@@ -1,40 +1,40 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h2 class="font-bold text-2xl bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent leading-tight">
             {{ __('Управление продукцией') }}
         </h2>
     </x-slot>
 
-    <div class="py-12">
+    <div class="py-12 bg-gradient-to-br from-rose-50 via-peach-50 to-pink-50 min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @if (session('success'))
-                <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-                    <span class="block sm:inline">{{ session('success') }}</span>
+                <div class="mb-6 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-400 text-green-800 px-6 py-4 rounded-xl shadow-lg" role="alert">
+                    <span class="block sm:inline font-semibold">{{ session('success') }}</span>
                 </div>
             @endif
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
+            <div class="bg-white overflow-hidden shadow-xl sm:rounded-2xl border-2 border-rose-200">
+                <div class="p-6 text-gray-900">
                     <!-- Форма поиска и фильтрации -->
-                    <form method="GET" action="{{ route('admin.products.index') }}" class="mb-6">
+                    <form method="GET" action="{{ route('admin.products.index') }}" class="mb-6 bg-gradient-to-br from-rose-50 to-pink-50 p-6 rounded-xl border-2 border-rose-200">
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
                             <!-- Поиск -->
                             <div class="md:col-span-2">
-                                <label for="search" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Поиск</label>
+                                <label for="search" class="block text-sm font-semibold text-rose-700 mb-2">Поиск</label>
                                 <input type="text" 
                                        id="search" 
                                        name="search" 
                                        value="{{ request('search') }}" 
                                        placeholder="Название, описание..."
-                                       class="block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600">
+                                       class="block w-full px-4 py-2 border-2 border-rose-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 shadow-sm">
                             </div>
 
                             <!-- Фильтр по категории -->
                             <div>
-                                <label for="category_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Категория</label>
+                                <label for="category_id" class="block text-sm font-semibold text-rose-700 mb-2">Категория</label>
                                 <select id="category_id" 
                                         name="category_id" 
-                                        class="block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600">
+                                        class="block w-full px-4 py-2 border-2 border-rose-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 shadow-sm">
                                     <option value="">Все категории</option>
                                     @foreach($categories as $category)
                                         <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
@@ -46,10 +46,10 @@
 
                             <!-- Фильтр по доступности -->
                             <div>
-                                <label for="available" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Доступность</label>
+                                <label for="available" class="block text-sm font-semibold text-rose-700 mb-2">Доступность</label>
                                 <select id="available" 
                                         name="available" 
-                                        class="block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600">
+                                        class="block w-full px-4 py-2 border-2 border-rose-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 shadow-sm">
                                     <option value="">Все</option>
                                     <option value="1" {{ request('available') == '1' ? 'selected' : '' }}>Доступен</option>
                                     <option value="0" {{ request('available') == '0' ? 'selected' : '' }}>Недоступен</option>
@@ -59,22 +59,22 @@
 
                         <div class="flex gap-2">
                             <button type="submit" 
-                                    style="background-color: #2563eb; color: #ffffff; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 600; border: none; cursor: pointer;">
+                                    class="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold px-6 py-2 rounded-xl shadow-md">
                                 Применить фильтры
                             </button>
                             <a href="{{ route('admin.products.index') }}" 
-                               style="background-color: #6b7280; color: #ffffff; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 600; text-decoration: none; display: inline-block;">
+                               class="bg-white border-2 border-rose-300 text-rose-700 font-bold px-6 py-2 rounded-xl hover:bg-rose-50 shadow-sm">
                                 Сбросить
                             </a>
                         </div>
                     </form>
 
                     <div class="mb-6 flex justify-between items-center">
-                        <div class="text-sm text-gray-600 dark:text-gray-400">
+                        <div class="text-sm font-semibold text-rose-700">
                             Найдено: {{ $products->total() }} продуктов
                         </div>
-                        <a href="{{ route('admin.products.create') }}" style="background-color: #2563eb; color: #ffffff; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;">
-                            <svg style="width: 1.25rem; height: 1.25rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('admin.products.create') }}" class="inline-flex items-center gap-2 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold px-6 py-2.5 rounded-xl shadow-md">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                             </svg>
                             Добавить продукт
@@ -84,9 +84,9 @@
                     <!-- Сетка продуктов -->
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         @forelse ($products as $product)
-                            <div class="bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg overflow-hidden shadow-sm">
+                            <div class="bg-gradient-to-br from-rose-50 to-pink-50 border-2 border-rose-200 rounded-2xl overflow-hidden shadow-lg">
                                 <!-- Изображения в одну строчку -->
-                                <div class="p-3 bg-gray-200 dark:bg-gray-600">
+                                <div class="p-3 bg-gradient-to-br from-peach-100 to-rose-100">
                                     @php
                                         $allImages = $product->images;
                                     @endphp
@@ -168,28 +168,28 @@
                                 </div>
                                 
                                 <!-- Информация -->
-                                <div class="p-4">
-                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                                <div class="p-5">
+                                    <h3 class="text-lg font-bold text-gray-900 mb-2">
                                         {{ $product->name_product }}
                                     </h3>
-                                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <p class="text-sm text-rose-700 font-semibold mb-2">
                                         Категория: {{ $product->category->name_category ?? 'Не указана' }}
                                     </p>
-                                    <p class="text-lg font-bold text-gray-900 dark:text-gray-100 mb-2">
+                                    <p class="text-xl font-bold bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent mb-2">
                                         {{ number_format($product->price, 2, '.', ' ') }} ₽
                                     </p>
-                                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                                    <p class="text-sm text-gray-700 font-medium mb-3">
                                         Количество: {{ $product->quantity }}
                                     </p>
                                     
                                     <!-- Статус -->
                                     <div class="mb-3">
                                         @if ($product->available)
-                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                            <span class="px-3 py-1 text-xs font-bold rounded-full bg-gradient-to-r from-green-100 to-emerald-100 text-green-700 border-2 border-green-300">
                                                 Доступен
                                             </span>
                                         @else
-                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200">
+                                            <span class="px-3 py-1 text-xs font-bold rounded-full bg-gradient-to-r from-gray-100 to-slate-100 text-gray-700 border-2 border-gray-300">
                                                 Недоступен
                                             </span>
                                         @endif
@@ -198,17 +198,17 @@
                                     <!-- Действия -->
                                     <div class="flex gap-2 mt-3">
                                         <a href="{{ route('admin.products.edit', $product) }}" 
-                                           style="flex: 1; text-align: center; padding: 0.5rem 0.75rem; background-color: #4f46e5; color: #ffffff; font-size: 0.875rem; font-weight: 500; border-radius: 0.375rem; text-decoration: none; display: block;">
+                                           class="flex-1 text-center bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold px-4 py-2 rounded-xl shadow-md">
                                             Редактировать
                                         </a>
                                         <form action="{{ route('admin.products.destroy', $product) }}" 
                                               method="POST" 
-                                              style="flex: 1;"
+                                              class="flex-1"
                                               onsubmit="return confirm('Вы уверены, что хотите удалить этот продукт?');">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" 
-                                                    style="width: 100%; padding: 0.5rem 0.75rem; background-color: #dc2626; color: #ffffff; font-size: 0.875rem; font-weight: 500; border-radius: 0.375rem; border: none; cursor: pointer;">
+                                                    class="w-full bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-xl shadow-md">
                                                 Удалить
                                             </button>
                                         </form>
@@ -217,7 +217,7 @@
                             </div>
                         @empty
                             <div class="col-span-full text-center py-12">
-                                <p class="text-gray-500 dark:text-gray-400">Продукты не найдены</p>
+                                <p class="text-rose-700 text-xl font-semibold">Продукты не найдены</p>
                             </div>
                         @endforelse
                     </div>

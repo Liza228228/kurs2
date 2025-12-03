@@ -17,9 +17,9 @@
     <body class="font-sans text-gray-900 antialiased">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gradient-to-br from-rose-50 via-peach-50 to-pink-50">
             <div class="mb-6">
-                <a href="/" class="block transform hover:scale-105 transition-transform">
+                <a href="/" class="block">
                     <div class="text-4xl font-bold bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent">
-                        🍰 Fancy
+                        Fancy
                     </div>
                 </a>
             </div>

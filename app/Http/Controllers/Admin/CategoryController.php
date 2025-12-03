@@ -49,6 +49,11 @@ class CategoryController extends Controller
         $request->validate([
             'name_category' => ['required', 'string', 'max:100', 'unique:categories,name_category'],
             'available' => ['boolean'],
+        ], [
+            'name_category.required' => 'Поле "Название категории" обязательно для заполнения.',
+            'name_category.string' => 'Поле "Название категории" должно быть строкой.',
+            'name_category.max' => 'Поле "Название категории" не должно превышать 100 символов.',
+            'name_category.unique' => 'Категория с таким названием уже существует.',
         ]);
 
         Category::create([
@@ -76,6 +81,11 @@ class CategoryController extends Controller
         $request->validate([
             'name_category' => ['required', 'string', 'max:100', 'unique:categories,name_category,'.$category->id],
             'available' => ['boolean'],
+        ], [
+            'name_category.required' => 'Поле "Название категории" обязательно для заполнения.',
+            'name_category.string' => 'Поле "Название категории" должно быть строкой.',
+            'name_category.max' => 'Поле "Название категории" не должно превышать 100 символов.',
+            'name_category.unique' => 'Категория с таким названием уже существует.',
         ]);
 
         $category->update([

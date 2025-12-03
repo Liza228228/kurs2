@@ -30,6 +30,21 @@ class Product extends Model
     ];
 
     /**
+     * Boot метод для автоматического изменения доступности
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        // Автоматически делаем продукт недоступным, если количество стало 0
+        static::saving(function ($product) {
+            if ($product->quantity == 0) {
+                $product->available = false;
+            }
+        });
+    }
+
+    /**
      * Получить категорию продукта
      */
     public function category()
@@ -71,4 +86,3 @@ class Product extends Model
                     ->withTimestamps();
     }
 }
-

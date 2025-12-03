@@ -100,7 +100,7 @@
     </div>
 
     <div class="period">
-        Период: {{ $dateFrom->format('d.m.Y') }} - {{ $dateTo->format('d.m.Y') }}
+        Период: {{ $dateFrom->setTimezone('Asia/Irkutsk')->format('d.m.Y') }} - {{ $dateTo->setTimezone('Asia/Irkutsk')->format('d.m.Y') }}
     </div>
 
     <div class="stats">
@@ -120,10 +120,6 @@
             <div class="stat-label">Отменено</div>
             <div class="stat-value">{{ $stats['cancelled_orders'] }}</div>
         </div>
-        <div class="stat-box">
-            <div class="stat-label">Средний чек</div>
-            <div class="stat-value">{{ number_format($stats['average_order'], 0, '.', ' ') }} ₽</div>
-        </div>
     </div>
 
     <table>
@@ -141,10 +137,10 @@
             @foreach($orders as $order)
             <tr>
                 <td>#{{ $order->id }}</td>
-                <td>{{ $order->order_date->format('d.m.Y H:i') }}</td>
+                <td>{{ \Carbon\Carbon::parse($order->order_date)->setTimezone('Asia/Irkutsk')->format('d.m.Y H:i') }}</td>
                 <td>
                     {{ $order->user->last_name }} {{ $order->user->first_name }}
-                    <div style="font-size: 8px; color: #999;">{{ $order->user->phone }}</div>
+                    <div style="font-size: 8px; color: #999;">{{ $order->user->formatted_phone ?? $order->user->phone }}</div>
                 </td>
                 <td>
                     @foreach($order->items as $item)
@@ -155,12 +151,12 @@
                 </td>
                 <td>
                     <span class="status status-{{ 
-                        $order->status === 'новый' ? 'new' : 
-                        ($order->status === 'в обработке' ? 'processing' : 
-                        ($order->status === 'доставляется' ? 'delivering' : 
-                        ($order->status === 'завершен' ? 'completed' : 'cancelled')))
+                        $order->status === 'Создан' ? 'new' : 
+                        ($order->status === 'Принят' ? 'processing' : 
+                        ($order->status === 'В процессе' ? 'processing' : 
+                        ($order->status === 'Готов к выдаче' ? 'completed' : 'cancelled')))
                     }}">
-                        {{ ucfirst($order->status) }}
+                        {{ $order->status }}
                     </span>
                 </td>
                 <td style="text-align: right; font-weight: bold;">
@@ -172,7 +168,7 @@
     </table>
 
     <div class="footer">
-        Отчет сформирован {{ now()->format('d.m.Y в H:i') }}
+        Отчет сформирован {{ now()->setTimezone('Asia/Irkutsk')->format('d.m.Y H:i') }}
     </div>
 </body>
 </html>

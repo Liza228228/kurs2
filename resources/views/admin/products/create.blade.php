@@ -297,11 +297,11 @@
 
                         <div class="flex items-center justify-end gap-6 mt-8 pt-6 border-t-2 border-rose-200">
                             <a href="{{ route('admin.products.index') }}" 
-                               class="px-8 py-3 border-2 border-rose-300 text-gray-700 rounded-xl font-bold hover:bg-rose-50 transition-all shadow-md hover:shadow-lg">
-                                ← {{ __('Отмена') }}
+                               class="px-8 py-3 border-2 border-rose-300 text-gray-700 rounded-xl font-bold hover:bg-rose-50 shadow-md">
+                                {{ __('Отмена') }}
                             </a>
-                            <button type="submit" class="px-8 py-3 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl transition-all transform hover:scale-105">
-                                ✓ {{ __('Создать продукт') }}
+                            <button type="submit" class="px-8 py-3 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white rounded-xl font-bold shadow-lg">
+                                {{ __('Создать продукт') }}
                             </button>
                         </div>
                     </form>

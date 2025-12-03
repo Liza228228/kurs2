@@ -20,6 +20,11 @@ class CartController extends Controller
      */
     public function add(Request $request, Product $product)
     {
+        // Запрещаем администраторам и менеджерам добавлять товары в корзину
+        if (Auth::check() && (Auth::user()->role == 2 || Auth::user()->role == 3)) {
+            return redirect()->back()->with('error', 'Администраторы и менеджеры не могут добавлять товары в корзину');
+        }
+
         // Проверяем доступность товара
         if (!$product->available || $product->quantity <= 0) {
             return redirect()->back()->with('error', 'Товар недоступен для заказа');
@@ -115,6 +120,11 @@ class CartController extends Controller
      */
     public function index()
     {
+        // Запрещаем администраторам и менеджерам просматривать корзину
+        if (Auth::check() && (Auth::user()->role == 2 || Auth::user()->role == 3)) {
+            return redirect()->route('catalog.index')->with('error', 'Администраторы и менеджеры не могут использовать корзину');
+        }
+
         $cart = Cart::getOrCreateCart();
         $items = $cart->items()->with('product.images')->get();
         
@@ -143,6 +153,11 @@ class CartController extends Controller
      */
     public function checkout()
     {
+        // Запрещаем администраторам и менеджерам оформлять заказы
+        if (Auth::check() && (Auth::user()->role == 2 || Auth::user()->role == 3)) {
+            return redirect()->route('catalog.index')->with('error', 'Администраторы и менеджеры не могут оформлять заказы');
+        }
+
         $cart = Cart::getOrCreateCart();
         $items = $cart->items()->with('product.images')->get();
         

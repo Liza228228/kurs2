@@ -18,13 +18,13 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @if(session('success'))
                 <div class="mb-6 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-400 text-green-800 px-6 py-4 rounded-xl shadow-lg" role="alert">
-                    <span class="block sm:inline font-semibold">✓ {{ session('success') }}</span>
+                    <span class="block sm:inline font-semibold">{{ session('success') }}</span>
                 </div>
             @endif
 
             @if(session('error'))
                 <div class="mb-6 bg-gradient-to-r from-red-50 to-rose-50 border-2 border-red-400 text-red-800 px-6 py-4 rounded-xl shadow-lg" role="alert">
-                    <span class="block sm:inline font-semibold">⚠ {{ session('error') }}</span>
+                    <span class="block sm:inline font-semibold">{{ session('error') }}</span>
                 </div>
             @endif
 
@@ -53,7 +53,7 @@
                                         @foreach($allImages as $index => $img)
                                             <a href="{{ route('catalog.show', ['product' => $product, 'image' => $img->id]) }}" 
                                                class="flex-shrink-0">
-                                                <div class="w-20 h-20 bg-gradient-to-br from-peach-100 to-rose-100 rounded-xl border-2 transition-all {{ isset($primaryImage) && $img->id == $primaryImage->id ? 'border-rose-500 shadow-lg' : 'border-rose-200 hover:border-rose-400' }} flex items-center justify-center p-2 shadow-md hover:shadow-lg">
+                                                <div class="w-20 h-20 bg-gradient-to-br from-peach-100 to-rose-100 rounded-xl border-2 {{ isset($primaryImage) && $img->id == $primaryImage->id ? 'border-rose-500 shadow-lg' : 'border-rose-200 hover:border-rose-400' }} flex items-center justify-center p-2 shadow-md">
                                                     <img src="{{ asset($img->path) }}" 
                                                          alt="{{ $product->name_product }}" 
                                                          class="max-w-full max-h-full w-auto h-auto object-contain">
@@ -120,17 +120,30 @@
                             </div>
 
                             <div class="flex gap-4 mt-6">
-                                <form action="{{ route('cart.add', $product) }}" method="POST" class="flex-1">
-                                    @csrf
-                                    <input type="hidden" name="quantity" value="1">
-                                    <button type="submit" 
-                                            class="w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all transform hover:scale-105">
-                                        🛒 В корзину
-                                    </button>
-                                </form>
+                                @auth
+                                    @if(Auth::user()->role != 2 && Auth::user()->role != 3)
+                                        <form action="{{ route('cart.add', $product) }}" method="POST" class="flex-1">
+                                            @csrf
+                                            <input type="hidden" name="quantity" value="1">
+                                            <button type="submit" 
+                                                    class="w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg">
+                                                В корзину
+                                            </button>
+                                        </form>
+                                    @endif
+                                @else
+                                    <form action="{{ route('cart.add', $product) }}" method="POST" class="flex-1">
+                                        @csrf
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" 
+                                                class="w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg">
+                                            В корзину
+                                        </button>
+                                    </form>
+                                @endauth
                                 <a href="{{ route('catalog.index') }}" 
-                                   class="flex-1 px-6 py-4 border-2 border-rose-300 text-rose-700 rounded-xl font-bold text-lg text-center hover:bg-rose-50 hover:border-rose-400 transition-all shadow-md hover:shadow-lg">
-                                    ← Продолжить покупки
+                                   class="flex-1 px-6 py-4 border-2 border-rose-300 text-rose-700 rounded-xl font-bold text-lg text-center hover:bg-rose-50 hover:border-rose-400 shadow-md">
+                                    Продолжить покупки
                                 </a>
                             </div>
                         </div>

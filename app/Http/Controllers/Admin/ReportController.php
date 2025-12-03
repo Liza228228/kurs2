@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Models\Warehouse;
+use App\Models\StockIngredient;
+use App\Models\Ingredient;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -32,8 +35,11 @@ class ReportController extends Controller
             'date_to' => 'required|date|after_or_equal:date_from',
         ]);
 
-        $dateFrom = Carbon::parse($request->date_from)->startOfDay();
-        $dateTo = Carbon::parse($request->date_to)->endOfDay();
+        $dateFrom = Carbon::parse($request->date_from)->setTimezone('Asia/Irkutsk')->startOfDay();
+        $dateTo = Carbon::parse($request->date_to)->setTimezone('Asia/Irkutsk')->endOfDay();
+        
+        // Устанавливаем часовой пояс для всех дат
+        Carbon::setLocale('ru');
 
         // Получаем заказы за период
         $orders = Order::with(['user', 'items.product'])
@@ -45,10 +51,23 @@ class ReportController extends Controller
         $stats = [
             'total_orders' => $orders->count(),
             'total_revenue' => $orders->sum('total_amount'),
-            'completed_orders' => $orders->where('status', 'завершен')->count(),
-            'cancelled_orders' => $orders->where('status', 'отменен')->count(),
-            'average_order' => $orders->count() > 0 ? $orders->avg('total_amount') : 0,
+            'completed_orders' => $orders->where('status', 'Готов к выдаче')->count(),
+            'cancelled_orders' => $orders->where('status', 'Отменён')->count(),
         ];
+        
+        // Форматируем телефоны пользователей
+        foreach ($orders as $order) {
+            if ($order->user && $order->user->phone) {
+                $phone = preg_replace('/\D/', '', $order->user->phone);
+                if (strlen($phone) == 11 && $phone[0] == '7') {
+                    $order->user->formatted_phone = '+7 (' . substr($phone, 1, 3) . ') ' . substr($phone, 4, 3) . '-' . substr($phone, 7, 2) . '-' . substr($phone, 9, 2);
+                } elseif (strlen($phone) == 10) {
+                    $order->user->formatted_phone = '+7 (' . substr($phone, 0, 3) . ') ' . substr($phone, 3, 3) . '-' . substr($phone, 6, 2) . '-' . substr($phone, 8, 2);
+                } else {
+                    $order->user->formatted_phone = $order->user->phone;
+                }
+            }
+        }
 
         $pdf = PDF::loadView('admin.reports.orders-pdf', [
             'orders' => $orders,
@@ -57,7 +76,7 @@ class ReportController extends Controller
             'dateTo' => $dateTo,
         ]);
 
-        return $pdf->download('отчет-заказы-' . now()->format('Y-m-d') . '.pdf');
+        return $pdf->download('отчет-заказы-' . now()->setTimezone('Asia/Irkutsk')->format('Y-m-d') . '.pdf');
     }
 
     /**
@@ -70,69 +89,95 @@ class ReportController extends Controller
             'date_to' => 'required|date|after_or_equal:date_from',
         ]);
 
-        $dateFrom = Carbon::parse($request->date_from)->startOfDay();
-        $dateTo = Carbon::parse($request->date_to)->endOfDay();
+        $dateFrom = Carbon::parse($request->date_from)->setTimezone('Asia/Irkutsk')->startOfDay();
+        $dateTo = Carbon::parse($request->date_to)->setTimezone('Asia/Irkutsk')->endOfDay();
+        
+        // Устанавливаем часовой пояс для всех дат
+        Carbon::setLocale('ru');
 
         // Общая выручка
         $totalRevenue = Order::whereBetween('order_date', [$dateFrom, $dateTo])
-            ->whereIn('status', ['завершен', 'доставляется'])
+            ->whereIn('status', ['Готов к выдаче', 'В процессе'])
             ->sum('total_amount');
 
         // Выручка по дням
         $revenueByDay = Order::whereBetween('order_date', [$dateFrom, $dateTo])
-            ->whereIn('status', ['завершен', 'доставляется'])
+            ->whereIn('status', ['Готов к выдаче', 'В процессе'])
             ->select(DB::raw('DATE(order_date) as date'), DB::raw('SUM(total_amount) as revenue'), DB::raw('COUNT(*) as orders_count'))
             ->groupBy('date')
             ->orderBy('date')
-            ->get();
-
-        // Статус заказов
-        $ordersByStatus = Order::whereBetween('order_date', [$dateFrom, $dateTo])
-            ->select('status', DB::raw('COUNT(*) as count'), DB::raw('SUM(total_amount) as revenue'))
-            ->groupBy('status')
-            ->get();
-
-        // Топ товаров по продажам
-        $topProducts = DB::table('order_items')
-            ->join('orders', 'order_items.idOrder', '=', 'orders.id')
-            ->join('products', 'order_items.idProduct', '=', 'products.id')
-            ->whereBetween('orders.order_date', [$dateFrom, $dateTo])
-            ->whereIn('orders.status', ['завершен', 'доставляется'])
-            ->select(
-                'products.name_product',
-                DB::raw('SUM(order_items.quantity) as total_quantity'),
-                DB::raw('SUM(order_items.price * order_items.quantity) as total_revenue')
-            )
-            ->groupBy('products.id', 'products.name_product')
-            ->orderBy('total_revenue', 'desc')
-            ->limit(10)
             ->get();
 
         $stats = [
             'total_revenue' => $totalRevenue,
             'total_orders' => Order::whereBetween('order_date', [$dateFrom, $dateTo])->count(),
             'completed_revenue' => Order::whereBetween('order_date', [$dateFrom, $dateTo])
-                ->where('status', 'завершен')
+                ->where('status', 'Готов к выдаче')
                 ->sum('total_amount'),
-            'average_order' => Order::whereBetween('order_date', [$dateFrom, $dateTo])
-                ->whereIn('status', ['завершен', 'доставляется'])
-                ->avg('total_amount'),
         ];
 
         $pdf = PDF::loadView('admin.reports.finance-pdf', [
             'stats' => $stats,
             'revenueByDay' => $revenueByDay,
-            'ordersByStatus' => $ordersByStatus,
-            'topProducts' => $topProducts,
             'dateFrom' => $dateFrom,
             'dateTo' => $dateTo,
         ]);
 
-        return $pdf->download('финансовый-отчет-' . now()->format('Y-m-d') . '.pdf');
+        return $pdf->download('финансовый-отчет-' . now()->setTimezone('Asia/Irkutsk')->format('Y-m-d') . '.pdf');
     }
 
     /**
-     * Отчет по товарам
+     * Отчет по складу
+     */
+    public function warehouse(Request $request)
+    {
+        // Получаем все склады с ингредиентами
+        $warehouses = Warehouse::with(['stockIngredients.ingredient.unit'])
+            ->orderBy('name')
+            ->get();
+
+        // Статистика
+        $totalWarehouses = $warehouses->count();
+        $totalIngredients = 0;
+        $totalQuantity = 0;
+        $expiringSoon = 0;
+        $lowStock = 0;
+
+        foreach ($warehouses as $warehouse) {
+            foreach ($warehouse->stockIngredients as $stock) {
+                $totalIngredients++;
+                $totalQuantity += $stock->quantity;
+                
+                // Ингредиенты с истекающим сроком годности (в течение 7 дней)
+                if ($stock->expiration_date && Carbon::parse($stock->expiration_date)->diffInDays(now()) <= 7) {
+                    $expiringSoon++;
+                }
+                
+                // Ингредиенты с низким запасом (меньше минимального)
+                if ($stock->ingredient && $stock->quantity < $stock->ingredient->min_quantity) {
+                    $lowStock++;
+                }
+            }
+        }
+
+        $stats = [
+            'total_warehouses' => $totalWarehouses,
+            'total_ingredients' => $totalIngredients,
+            'total_quantity' => $totalQuantity,
+            'expiring_soon' => $expiringSoon,
+            'low_stock' => $lowStock,
+        ];
+
+        $pdf = PDF::loadView('admin.reports.warehouse-pdf', [
+            'warehouses' => $warehouses,
+            'stats' => $stats,
+        ]);
+
+        return $pdf->download('отчет-склад-' . now()->setTimezone('Asia/Irkutsk')->format('Y-m-d') . '.pdf');
+    }
+
+    /**
+     * Отчет по статистике продукции
      */
     public function products(Request $request)
     {
@@ -141,90 +186,49 @@ class ReportController extends Controller
             'date_to' => 'required|date|after_or_equal:date_from',
         ]);
 
-        $dateFrom = Carbon::parse($request->date_from)->startOfDay();
-        $dateTo = Carbon::parse($request->date_to)->endOfDay();
+        $dateFrom = Carbon::parse($request->date_from)->setTimezone('Asia/Irkutsk')->startOfDay();
+        $dateTo = Carbon::parse($request->date_to)->setTimezone('Asia/Irkutsk')->endOfDay();
+        
+        // Устанавливаем часовой пояс для всех дат
+        Carbon::setLocale('ru');
 
-        // Продажи товаров за период
-        $productSales = DB::table('order_items')
+        // Статистика по продукции
+        $productStats = DB::table('order_items')
             ->join('orders', 'order_items.idOrder', '=', 'orders.id')
             ->join('products', 'order_items.idProduct', '=', 'products.id')
             ->leftJoin('categories', 'products.idCategory', '=', 'categories.id')
             ->whereBetween('orders.order_date', [$dateFrom, $dateTo])
-            ->whereIn('orders.status', ['завершен', 'доставляется'])
+            ->whereIn('orders.status', ['Готов к выдаче', 'В процессе'])
             ->select(
+                'products.id',
                 'products.name_product',
                 'categories.name_category',
-                DB::raw('SUM(order_items.quantity) as total_sold'),
+                DB::raw('SUM(order_items.quantity) as total_ordered'),
                 DB::raw('SUM(order_items.price * order_items.quantity) as total_revenue'),
-                DB::raw('AVG(order_items.price) as avg_price')
+                DB::raw('COUNT(DISTINCT orders.id) as orders_count')
             )
             ->groupBy('products.id', 'products.name_product', 'categories.name_category')
-            ->orderBy('total_revenue', 'desc')
+            ->orderBy('total_ordered', 'desc')
             ->get();
 
+        // Топ продукции
+        $topProducts = $productStats->take(10);
+
         $stats = [
-            'total_products_sold' => $productSales->sum('total_sold'),
-            'total_revenue' => $productSales->sum('total_revenue'),
-            'unique_products' => $productSales->count(),
-            'average_product_revenue' => $productSales->count() > 0 ? $productSales->avg('total_revenue') : 0,
+            'total_products' => $productStats->count(),
+            'total_ordered' => $productStats->sum('total_ordered'),
+            'total_revenue' => $productStats->sum('total_revenue'),
         ];
 
         $pdf = PDF::loadView('admin.reports.products-pdf', [
-            'productSales' => $productSales,
+            'productStats' => $productStats,
+            'topProducts' => $topProducts,
             'stats' => $stats,
             'dateFrom' => $dateFrom,
             'dateTo' => $dateTo,
         ]);
 
-        return $pdf->download('отчет-товары-' . now()->format('Y-m-d') . '.pdf');
-    }
-
-    /**
-     * Отчет по клиентам
-     */
-    public function customers(Request $request)
-    {
-        $request->validate([
-            'date_from' => 'required|date',
-            'date_to' => 'required|date|after_or_equal:date_from',
-        ]);
-
-        $dateFrom = Carbon::parse($request->date_from)->startOfDay();
-        $dateTo = Carbon::parse($request->date_to)->endOfDay();
-
-        // Статистика по клиентам
-        $customerStats = DB::table('orders')
-            ->join('users', 'orders.idUser', '=', 'users.id')
-            ->whereBetween('orders.order_date', [$dateFrom, $dateTo])
-            ->select(
-                'users.id',
-                'users.first_name',
-                'users.last_name',
-                'users.phone',
-                DB::raw('COUNT(orders.id) as orders_count'),
-                DB::raw('SUM(orders.total_amount) as total_spent'),
-                DB::raw('AVG(orders.total_amount) as avg_order'),
-                DB::raw('MAX(orders.order_date) as last_order_date')
-            )
-            ->groupBy('users.id', 'users.first_name', 'users.last_name', 'users.phone')
-            ->orderBy('total_spent', 'desc')
-            ->get();
-
-        $stats = [
-            'total_customers' => $customerStats->count(),
-            'total_orders' => $customerStats->sum('orders_count'),
-            'total_revenue' => $customerStats->sum('total_spent'),
-            'average_customer_value' => $customerStats->count() > 0 ? $customerStats->avg('total_spent') : 0,
-        ];
-
-        $pdf = PDF::loadView('admin.reports.customers-pdf', [
-            'customerStats' => $customerStats,
-            'stats' => $stats,
-            'dateFrom' => $dateFrom,
-            'dateTo' => $dateTo,
-        ]);
-
-        return $pdf->download('отчет-клиенты-' . now()->format('Y-m-d') . '.pdf');
+        return $pdf->download('отчет-продукция-' . now()->setTimezone('Asia/Irkutsk')->format('Y-m-d') . '.pdf');
     }
 }
 

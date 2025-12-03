@@ -8,9 +8,12 @@ use App\Models\Category;
 use App\Models\ProductImage;
 use App\Models\Ingredient;
 use App\Models\Recept;
+use App\Models\StockIngredient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class ProductController extends Controller
 {
@@ -67,7 +70,7 @@ class ProductController extends Controller
             'weight' => ['nullable', 'numeric', 'min:0', 'max:999.99'],
             'price' => ['required', 'numeric', 'min:0'],
             'quantity' => ['required', 'integer', 'min:0'],
-            'expiration_date' => ['nullable', 'date'],
+            'expiration_date' => ['nullable', 'date', 'after_or_equal:today'],
             'idCategory' => ['required', 'exists:categories,id'],
             'available' => ['boolean'],
             'images' => ['required', 'array', 'min:1'],
@@ -75,6 +78,36 @@ class ProductController extends Controller
             'ingredients' => ['nullable', 'array'],
             'ingredients.*.id' => ['required', 'exists:ingredients,id'],
             'ingredients.*.quantity' => ['required', 'integer', 'min:1'],
+        ], [
+            'name_product.required' => 'Поле "Название товара" обязательно для заполнения.',
+            'name_product.string' => 'Поле "Название товара" должно быть строкой.',
+            'name_product.max' => 'Поле "Название товара" не должно превышать 100 символов.',
+            'description.string' => 'Поле "Описание" должно быть строкой.',
+            'weight.numeric' => 'Поле "Вес" должно быть числом.',
+            'weight.min' => 'Вес не может быть отрицательным.',
+            'weight.max' => 'Вес не должен превышать 999.99.',
+            'price.required' => 'Поле "Цена" обязательно для заполнения.',
+            'price.numeric' => 'Поле "Цена" должно быть числом.',
+            'price.min' => 'Цена не может быть отрицательной.',
+            'quantity.required' => 'Поле "Количество" обязательно для заполнения.',
+            'quantity.integer' => 'Поле "Количество" должно быть целым числом.',
+            'quantity.min' => 'Количество не может быть отрицательным.',
+            'expiration_date.date' => 'Поле "Срок годности" должно быть датой.',
+            'expiration_date.after_or_equal' => 'Срок годности не может быть меньше сегодняшней даты.',
+            'idCategory.required' => 'Поле "Категория" обязательно для заполнения.',
+            'idCategory.exists' => 'Выбранная категория не существует.',
+            'images.required' => 'Необходимо загрузить хотя бы одно изображение.',
+            'images.array' => 'Изображения должны быть в виде массива.',
+            'images.min' => 'Необходимо загрузить хотя бы одно изображение.',
+            'images.*.image' => 'Файл должен быть изображением.',
+            'images.*.mimes' => 'Изображение должно быть в формате: jpeg, png, jpg или gif.',
+            'images.*.max' => 'Размер изображения не должен превышать 2 МБ.',
+            'ingredients.array' => 'Ингредиенты должны быть в виде массива.',
+            'ingredients.*.id.required' => 'Необходимо указать ID ингредиента.',
+            'ingredients.*.id.exists' => 'Выбранный ингредиент не существует.',
+            'ingredients.*.quantity.required' => 'Необходимо указать количество ингредиента.',
+            'ingredients.*.quantity.integer' => 'Количество ингредиента должно быть целым числом.',
+            'ingredients.*.quantity.min' => 'Количество ингредиента должно быть не менее 1.',
         ]);
 
         $product = Product::create([
@@ -151,24 +184,72 @@ class ProductController extends Controller
             'weight' => ['nullable', 'numeric', 'min:0', 'max:999.99'],
             'price' => ['required', 'numeric', 'min:0'],
             'quantity' => ['required', 'integer', 'min:0'],
-            'expiration_date' => ['nullable', 'date'],
+            'expiration_date' => ['nullable', 'date', 'after_or_equal:today'],
             'idCategory' => ['required', 'exists:categories,id'],
             'available' => ['boolean'],
             'images' => ['nullable', 'array'],
             'images.*' => ['image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
             'delete_images' => ['nullable', 'array'],
             'delete_images.*' => ['integer', 'exists:product_images,id'],
+        ], [
+            'name_product.required' => 'Поле "Название товара" обязательно для заполнения.',
+            'name_product.string' => 'Поле "Название товара" должно быть строкой.',
+            'name_product.max' => 'Поле "Название товара" не должно превышать 100 символов.',
+            'description.string' => 'Поле "Описание" должно быть строкой.',
+            'weight.numeric' => 'Поле "Вес" должно быть числом.',
+            'weight.min' => 'Вес не может быть отрицательным.',
+            'weight.max' => 'Вес не должен превышать 999.99.',
+            'price.required' => 'Поле "Цена" обязательно для заполнения.',
+            'price.numeric' => 'Поле "Цена" должно быть числом.',
+            'price.min' => 'Цена не может быть отрицательной.',
+            'quantity.required' => 'Поле "Количество" обязательно для заполнения.',
+            'quantity.integer' => 'Поле "Количество" должно быть целым числом.',
+            'quantity.min' => 'Количество не может быть отрицательным.',
+            'expiration_date.date' => 'Поле "Срок годности" должно быть датой.',
+            'expiration_date.after_or_equal' => 'Срок годности не может быть меньше сегодняшней даты.',
+            'idCategory.required' => 'Поле "Категория" обязательно для заполнения.',
+            'idCategory.exists' => 'Выбранная категория не существует.',
+            'images.array' => 'Изображения должны быть в виде массива.',
+            'images.*.image' => 'Файл должен быть изображением.',
+            'images.*.mimes' => 'Изображение должно быть в формате: jpeg, png, jpg или gif.',
+            'images.*.max' => 'Размер изображения не должен превышать 2 МБ.',
+            'delete_images.array' => 'Изображения для удаления должны быть в виде массива.',
+            'delete_images.*.integer' => 'ID изображения должно быть целым числом.',
+            'delete_images.*.exists' => 'Выбранное изображение не существует.',
         ]);
+
+        $oldQuantity = $product->quantity;
+        $newQuantity = $request->quantity;
+        $quantityDifference = $newQuantity - $oldQuantity;
+
+        // Определяем доступность продукта
+        $available = $request->has('available') ? 1 : 0;
+        
+        // Если количество стало 0, автоматически делаем недоступным
+        if ($newQuantity == 0) {
+            $available = 0;
+        }
+
+        // Если количество увеличилось, списываем ингредиенты со склада
+        if ($quantityDifference > 0) {
+            try {
+                $this->deductIngredientsFromStock($product, $quantityDifference);
+            } catch (\Exception $e) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['quantity' => $e->getMessage()]);
+            }
+        }
 
         $product->update([
             'name_product' => $request->name_product,
             'description' => $request->description,
             'weight' => $request->weight,
             'price' => $request->price,
-            'quantity' => $request->quantity,
+            'quantity' => $newQuantity,
             'expiration_date' => $request->expiration_date,
             'idCategory' => $request->idCategory,
-            'available' => $request->has('available') ? 1 : 0,
+            'available' => $available,
         ]);
 
         // Удаление выбранных изображений
@@ -258,6 +339,64 @@ class ProductController extends Controller
 
         return redirect()->route('admin.products.index')
             ->with('success', 'Продукт успешно удален.');
+    }
+
+    /**
+     * Списать ингредиенты со склада при увеличении количества продукции
+     */
+    private function deductIngredientsFromStock(Product $product, int $quantityToProduce): void
+    {
+        // Получаем все рецепты продукта
+        $recepts = Recept::where('idProduct', $product->id)->get();
+
+        if ($recepts->isEmpty()) {
+            return; // Нет рецепта, нечего списывать
+        }
+
+        DB::beginTransaction();
+        try {
+            foreach ($recepts as $recept) {
+                $ingredientId = $recept->idIngredient;
+                $ingredientQuantityPerProduct = $recept->quantity;
+                $totalNeeded = $ingredientQuantityPerProduct * $quantityToProduce;
+
+                // Находим все склады с этим ингредиентом, отсортированные по количеству (больше сначала)
+                $stocks = StockIngredient::where('idIngredient', $ingredientId)
+                    ->where('quantity', '>', 0)
+                    ->orderBy('quantity', 'desc')
+                    ->get();
+
+                $remainingNeeded = $totalNeeded;
+
+                foreach ($stocks as $stock) {
+                    if ($remainingNeeded <= 0) {
+                        break;
+                    }
+
+                    $availableQuantity = $stock->quantity;
+                    $toDeduct = min($remainingNeeded, $availableQuantity);
+
+                    $stock->quantity -= $toDeduct;
+                    if ($stock->quantity <= 0) {
+                        $stock->quantity = 0;
+                    }
+                    $stock->save();
+
+                    $remainingNeeded -= $toDeduct;
+                }
+
+                // Если не хватило ингредиентов на складах, выбрасываем исключение
+                if ($remainingNeeded > 0) {
+                    $ingredient = Ingredient::find($ingredientId);
+                    throw new \Exception("Недостаточно ингредиента '{$ingredient->name}' на складах. Требуется: {$totalNeeded}, доступно: " . ($totalNeeded - $remainingNeeded));
+                }
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 }
 

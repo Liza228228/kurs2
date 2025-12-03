@@ -35,6 +35,26 @@ class RegisteredUserController extends Controller
             'phone' => ['required', 'string', 'max:20', 'unique:'.User::class, 'regex:/^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/'],
             'login' => ['required', 'string', 'max:20', 'unique:'.User::class],
             'password' => ['required', 'confirmed', 'string', 'min:8'],
+        ], [
+            'last_name.required' => 'Поле "Фамилия" обязательно для заполнения.',
+            'last_name.string' => 'Поле "Фамилия" должно быть строкой.',
+            'last_name.max' => 'Поле "Фамилия" не должно превышать 100 символов.',
+            'first_name.required' => 'Поле "Имя" обязательно для заполнения.',
+            'first_name.string' => 'Поле "Имя" должно быть строкой.',
+            'first_name.max' => 'Поле "Имя" не должно превышать 100 символов.',
+            'phone.required' => 'Поле "Телефон" обязательно для заполнения.',
+            'phone.string' => 'Поле "Телефон" должно быть строкой.',
+            'phone.max' => 'Поле "Телефон" не должно превышать 20 символов.',
+            'phone.unique' => 'Пользователь с таким телефоном уже зарегистрирован.',
+            'phone.regex' => 'Телефон должен быть в формате +7 (XXX) XXX-XX-XX.',
+            'login.required' => 'Поле "Логин" обязательно для заполнения.',
+            'login.string' => 'Поле "Логин" должно быть строкой.',
+            'login.max' => 'Поле "Логин" не должно превышать 20 символов.',
+            'login.unique' => 'Пользователь с таким логином уже зарегистрирован.',
+            'password.required' => 'Поле "Пароль" обязательно для заполнения.',
+            'password.confirmed' => 'Пароли не совпадают.',
+            'password.string' => 'Поле "Пароль" должно быть строкой.',
+            'password.min' => 'Пароль должен содержать минимум 8 символов.',
         ]);
 
         // Очистка телефона от форматирования для сохранения
@@ -59,14 +79,7 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        // Редирект в зависимости от роли пользователя
-        if ($user->role === 2) {
-            return redirect(route('admin.dashboard', absolute: false));
-        } elseif ($user->role === 3) {
-            return redirect(route('manager.dashboard', absolute: false));
-        } else {
-            // Обычный пользователь (роль 1)
-            return redirect(route('index', absolute: false));
-        }
+        // Всех пользователей перенаправляем на главную страницу
+        return redirect(route('index', absolute: false));
     }
 }

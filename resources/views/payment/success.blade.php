@@ -11,7 +11,6 @@
                 <div class="p-8">
                     <div class="text-center mb-6">
                         <div class="mx-auto w-20 h-20 bg-gradient-to-br from-rose-100 to-pink-100 rounded-full flex items-center justify-center border-4 border-rose-300 shadow-lg mb-4">
-                            <span class="text-3xl">⏳</span>
                         </div>
                         <h1 class="text-3xl font-bold bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent">
                             Обработка платежа
@@ -19,7 +18,7 @@
                     </div>
                     
                     <div class="p-6 mb-6 rounded-xl text-center text-lg font-bold bg-gradient-to-r from-yellow-50 to-amber-50 text-yellow-800 border-2 border-yellow-300 shadow-md">
-                        ⏳ Ваш платеж обрабатывается...
+                        Ваш платеж обрабатывается...
                     </div>
                     
                     @if(isset($order) && $order)
@@ -42,8 +41,8 @@
                     
                     <div class="text-center mt-6">
                         <a href="{{ route('cart.index') }}" 
-                           class="inline-block bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-lg hover:shadow-xl transform hover:scale-105">
-                            ← Вернуться в корзину
+                           class="inline-block bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-8 py-3 rounded-xl font-bold shadow-lg">
+                            Вернуться в корзину
                         </a>
                     </div>
                     
